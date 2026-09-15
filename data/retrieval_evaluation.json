@@ -1,0 +1,14 @@
+{
+  "documents": [
+    {"id": "word-count", "text": "Count words in a sentence by splitting whitespace and returning len(tokens)."},
+    {"id": "palindrome", "text": "Determine whether a string is a palindrome by comparing normalized text with its reverse."},
+    {"id": "fibonacci", "text": "Generate Fibonacci numbers iteratively while updating the previous and current values."},
+    {"id": "deduplicate", "text": "Remove duplicate list elements while preserving their first-seen order with a set."}
+  ],
+  "cases": [
+    {"query": "Write a function that counts the words in a sentence", "relevant_ids": ["word-count"]},
+    {"query": "Check whether normalized text is a palindrome", "relevant_ids": ["palindrome"]},
+    {"query": "Return an iterative Fibonacci sequence", "relevant_ids": ["fibonacci"]},
+    {"query": "Deduplicate a list but preserve order", "relevant_ids": ["deduplicate"]}
+  ]
+}
