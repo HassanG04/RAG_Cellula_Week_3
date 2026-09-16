@@ -1,8 +1,15 @@
 from __future__ import annotations
 
+import sys
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+import pytest
+
 from code_rag import CodeRAG, Document, HashingEmbedder, InMemoryVectorStore, RetrievalCase
 from code_rag.evaluation import evaluate_retrieval
-from code_rag.pipeline import python_syntax_valid
+from code_rag.pipeline import TransformersGenerator, python_syntax_valid
+from code_rag.retrieval import SentenceTransformerEmbedder
 
 
 class FixedGenerator:
@@ -60,3 +67,72 @@ def test_duplicate_document_ids_are_rejected() -> None:
         assert "unique" in str(exc)
     else:
         raise AssertionError("duplicate id was accepted")
+
+
+def test_retrieval_evaluation_rejects_invalid_ground_truth() -> None:
+    store = make_store()
+    with pytest.raises(ValueError, match="at least one relevant"):
+        evaluate_retrieval(store, [RetrievalCase("query", frozenset())])
+    with pytest.raises(ValueError, match="missing from the corpus"):
+        evaluate_retrieval(store, [RetrievalCase("query", frozenset({"absent"}))])
+    for value in (True, 0, 1.5):
+        with pytest.raises(ValueError, match="positive integer"):
+            evaluate_retrieval(
+                store, [RetrievalCase("query", frozenset({"word-count"}))], top_k=value
+            )
+
+
+def test_transformers_generator_decodes_only_new_tokens_and_loads_once(monkeypatch) -> None:
+    tokenizer = Mock(return_value={"input_ids": SimpleNamespace(shape=(1, 2))})
+    tokenizer.eos_token_id = 0
+    tokenizer.decode.return_value = "def generated():\n    return True"
+    model = Mock()
+    model.config = SimpleNamespace(is_encoder_decoder=False)
+    model.generate.return_value = [[101, 102, 201, 202]]
+    tokenizer_factory = Mock(return_value=tokenizer)
+    model_factory = Mock(return_value=model)
+    monkeypatch.setitem(
+        sys.modules,
+        "transformers",
+        SimpleNamespace(
+            AutoTokenizer=SimpleNamespace(from_pretrained=tokenizer_factory),
+            AutoModelForCausalLM=SimpleNamespace(from_pretrained=model_factory),
+        ),
+    )
+    generator = TransformersGenerator("local-model", max_new_tokens=8)
+    assert generator.generate("first prompt") == "def generated():\n    return True"
+    assert generator.generate("second prompt") == "def generated():\n    return True"
+    assert tokenizer_factory.call_count == model_factory.call_count == 1
+    model.eval.assert_called_once_with()
+    tokenizer.decode.assert_called_with([201, 202], skip_special_tokens=True)
+
+
+def test_transformers_generator_rejects_invalid_token_limits() -> None:
+    for value in (True, 0, -1, 1.5, 4097):
+        with pytest.raises(ValueError, match="between 1 and 4096"):
+            TransformersGenerator(max_new_tokens=value)
+
+
+def test_sentence_transformer_loads_lazily_with_pinned_settings(monkeypatch) -> None:
+    model = Mock()
+    model.encode.return_value = SimpleNamespace(tolist=lambda: [[1.0, 0.0]])
+    factory = Mock(return_value=model)
+    monkeypatch.setitem(
+        sys.modules,
+        "sentence_transformers",
+        SimpleNamespace(SentenceTransformer=factory),
+    )
+    embedder = SentenceTransformerEmbedder(
+        revision="snapshot-sha", cache_folder="model-cache", device="cpu"
+    )
+    assert factory.call_count == 0
+    assert embedder.encode(["first text"]) == [[1.0, 0.0]]
+    assert embedder.encode(["second text"]) == [[1.0, 0.0]]
+    factory.assert_called_once_with(
+        "sentence-transformers/all-MiniLM-L6-v2",
+        revision="snapshot-sha",
+        cache_folder="model-cache",
+        device="cpu",
+        trust_remote_code=False,
+    )
+    assert model.encode.call_count == 2

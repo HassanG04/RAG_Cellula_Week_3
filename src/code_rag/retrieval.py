@@ -51,15 +51,31 @@ class HashingEmbedder:
 class SentenceTransformerEmbedder:
     """Lazy adapter for the semantic embedder used in the original notebook."""
 
-    def __init__(self, model_name: str = "sentence-transformers/all-MiniLM-L6-v2"):
+    def __init__(
+        self,
+        model_name: str = "sentence-transformers/all-MiniLM-L6-v2",
+        *,
+        revision: str | None = None,
+        cache_folder: str | None = None,
+        device: str | None = None,
+    ):
         self.model_name = model_name
+        self.revision = revision
+        self.cache_folder = cache_folder
+        self.device = device
         self._model = None
 
     def encode(self, texts: Sequence[str]) -> list[list[float]]:
         if self._model is None:
             from sentence_transformers import SentenceTransformer
 
-            self._model = SentenceTransformer(self.model_name)
+            self._model = SentenceTransformer(
+                self.model_name,
+                revision=self.revision,
+                cache_folder=self.cache_folder,
+                device=self.device,
+                trust_remote_code=False,
+            )
         vectors = self._model.encode(list(texts), normalize_embeddings=True)
         return vectors.tolist()
 
@@ -75,6 +91,10 @@ class InMemoryVectorStore:
         self.embedder = embedder
         self._documents: list[Document] = []
         self._vectors: list[list[float]] = []
+
+    @property
+    def document_ids(self) -> frozenset[str]:
+        return frozenset(document.id for document in self._documents)
 
     def add(self, documents: Sequence[Document]) -> None:
         documents = list(documents)

@@ -1,0 +1,43 @@
+{
+  "name": "small-code-task-retrieval-v1",
+  "documents": [
+    {"id": "word-count", "text": "Count whitespace-separated words in text by splitting the string and returning the token count."},
+    {"id": "character-frequency", "text": "Build a frequency mapping that records how often each character appears in a string."},
+    {"id": "stable-unique", "text": "Remove repeated list items while keeping each value's first occurrence and original order."},
+    {"id": "numeric-sort", "text": "Return all numeric list elements in ascending order without mutating the supplied list."},
+    {"id": "normalized-palindrome", "text": "Check whether text reads the same backward after lowercasing and removing non-alphanumeric characters."},
+    {"id": "fibonacci", "text": "Produce the first n Fibonacci values iteratively, beginning with zero and one."},
+    {"id": "factorial", "text": "Compute a nonnegative integer's factorial by multiplying the integers from one through n."},
+    {"id": "flatten-one-level", "text": "Flatten one level of a nested list while preserving nested values below that level."},
+    {"id": "matrix-transpose", "text": "Transpose a rectangular matrix so input rows become output columns."},
+    {"id": "moving-average", "text": "Calculate each rolling average over a fixed-size window in a numeric sequence."},
+    {"id": "nullable-mean", "text": "Calculate one arithmetic mean after ignoring missing values, returning none when nothing remains."},
+    {"id": "iso-date", "text": "Parse a YYYY-MM-DD string as a validated calendar date and reject impossible dates."}
+  ],
+  "cases": [
+    {"query": "Find how many terms are separated by whitespace in a sentence", "relevant_ids": ["word-count"]},
+    {"query": "Return the size of the token sequence produced by splitting text", "relevant_ids": ["word-count"]},
+    {"query": "Create a histogram showing how often every symbol occurs", "relevant_ids": ["character-frequency"]},
+    {"query": "Tally each letter in the input and return the counts", "relevant_ids": ["character-frequency"]},
+    {"query": "Filter repeats but retain the earliest occurrence and ordering", "relevant_ids": ["stable-unique"]},
+    {"query": "Deduplicate values without rearranging the remaining elements", "relevant_ids": ["stable-unique"]},
+    {"query": "Produce a new list that arranges all numbers from smallest to largest", "relevant_ids": ["numeric-sort"]},
+    {"query": "Order numeric values increasingly while leaving the input untouched", "relevant_ids": ["numeric-sort"]},
+    {"query": "Ignore punctuation and case when testing whether text reads identically in reverse", "relevant_ids": ["normalized-palindrome"]},
+    {"query": "Determine whether cleaned text is symmetric from front to back", "relevant_ids": ["normalized-palindrome"]},
+    {"query": "Build n values where every new number is the sum of the previous two", "relevant_ids": ["fibonacci"]},
+    {"query": "Generate the sequence starting zero, one, one, two without recursion", "relevant_ids": ["fibonacci"]},
+    {"query": "Multiply every whole number from one to the provided nonnegative integer", "relevant_ids": ["factorial"]},
+    {"query": "Return the product 1 × 2 × ... × n", "relevant_ids": ["factorial"]},
+    {"query": "Unwrap exactly one layer of lists and keep deeper containers intact", "relevant_ids": ["flatten-one-level"]},
+    {"query": "Join immediate child lists into one sequence without recursive flattening", "relevant_ids": ["flatten-one-level"]},
+    {"query": "Swap a rectangular table's rows and columns", "relevant_ids": ["matrix-transpose"]},
+    {"query": "Turn each column of a two-dimensional array into an output row", "relevant_ids": ["matrix-transpose"]},
+    {"query": "Smooth a numeric series by averaging every consecutive group of k samples", "relevant_ids": ["moving-average"]},
+    {"query": "Return one rolling result for each complete fixed-width window", "relevant_ids": ["moving-average"]},
+    {"query": "Compute a single average after dropping null observations", "relevant_ids": ["nullable-mean"]},
+    {"query": "Find the arithmetic mean of known values or none when every value is missing", "relevant_ids": ["nullable-mean"]},
+    {"query": "Convert an ISO-style year-month-day string into a real calendar date", "relevant_ids": ["iso-date"]},
+    {"query": "Reject February 30 while parsing a YYYY-MM-DD value", "relevant_ids": ["iso-date"]}
+  ]
+}

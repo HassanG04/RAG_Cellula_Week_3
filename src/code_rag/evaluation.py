@@ -26,6 +26,16 @@ def evaluate_retrieval(
 ) -> EvaluationResult:
     if not cases:
         raise ValueError("at least one evaluation case is required")
+    if type(top_k) is not int or top_k < 1:
+        raise ValueError("top_k must be a positive integer")
+    for case in cases:
+        if not case.relevant_ids:
+            raise ValueError("each case must contain at least one relevant document id")
+        unknown = case.relevant_ids - store.document_ids
+        if unknown:
+            raise ValueError(
+                f"relevant document ids are missing from the corpus: {sorted(unknown)}"
+            )
     recalls: list[float] = []
     reciprocal_ranks: list[float] = []
     failures: list[str] = []

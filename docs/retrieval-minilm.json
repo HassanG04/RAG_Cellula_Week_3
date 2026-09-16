@@ -1,0 +1,522 @@
+{
+  "benchmark": "small-code-task-retrieval-v1",
+  "source_sha256": "6e3db5000e8cfa86bfd69f979c6b0cdcd826f4c53b8f4fcdaf161a9ccc65781c",
+  "documents": 12,
+  "cases": 24,
+  "model": {
+    "kind": "sentence-transformer",
+    "name": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "device": "cpu",
+    "load_seconds": 6.833
+  },
+  "metrics": {
+    "at_1": {
+      "cases": 24,
+      "top_k": 1,
+      "recall_at_k": 0.9583,
+      "mean_reciprocal_rank": 0.9583,
+      "failures": [
+        "Tally each letter in the input and return the counts"
+      ]
+    },
+    "at_3": {
+      "cases": 24,
+      "top_k": 3,
+      "recall_at_k": 1.0,
+      "mean_reciprocal_rank": 0.9792,
+      "failures": []
+    }
+  },
+  "evaluation_seconds": 0.664,
+  "runtime": {
+    "python": "3.12.14",
+    "machine": "AMD64",
+    "sentence_transformers": "3.4.1",
+    "transformers": "4.57.6",
+    "torch": "2.14.0"
+  },
+  "results": [
+    {
+      "query": "Find how many terms are separated by whitespace in a sentence",
+      "relevant_ids": [
+        "word-count"
+      ],
+      "retrieved": [
+        {
+          "id": "word-count",
+          "score": 0.71099
+        },
+        {
+          "id": "character-frequency",
+          "score": 0.323388
+        },
+        {
+          "id": "stable-unique",
+          "score": 0.208981
+        }
+      ]
+    },
+    {
+      "query": "Return the size of the token sequence produced by splitting text",
+      "relevant_ids": [
+        "word-count"
+      ],
+      "retrieved": [
+        {
+          "id": "word-count",
+          "score": 0.677092
+        },
+        {
+          "id": "character-frequency",
+          "score": 0.358347
+        },
+        {
+          "id": "normalized-palindrome",
+          "score": 0.34584
+        }
+      ]
+    },
+    {
+      "query": "Create a histogram showing how often every symbol occurs",
+      "relevant_ids": [
+        "character-frequency"
+      ],
+      "retrieved": [
+        {
+          "id": "character-frequency",
+          "score": 0.640597
+        },
+        {
+          "id": "word-count",
+          "score": 0.288906
+        },
+        {
+          "id": "stable-unique",
+          "score": 0.23357
+        }
+      ]
+    },
+    {
+      "query": "Tally each letter in the input and return the counts",
+      "relevant_ids": [
+        "character-frequency"
+      ],
+      "retrieved": [
+        {
+          "id": "word-count",
+          "score": 0.565845
+        },
+        {
+          "id": "character-frequency",
+          "score": 0.549014
+        },
+        {
+          "id": "normalized-palindrome",
+          "score": 0.311225
+        }
+      ]
+    },
+    {
+      "query": "Filter repeats but retain the earliest occurrence and ordering",
+      "relevant_ids": [
+        "stable-unique"
+      ],
+      "retrieved": [
+        {
+          "id": "stable-unique",
+          "score": 0.684307
+        },
+        {
+          "id": "numeric-sort",
+          "score": 0.43707
+        },
+        {
+          "id": "character-frequency",
+          "score": 0.314091
+        }
+      ]
+    },
+    {
+      "query": "Deduplicate values without rearranging the remaining elements",
+      "relevant_ids": [
+        "stable-unique"
+      ],
+      "retrieved": [
+        {
+          "id": "stable-unique",
+          "score": 0.568294
+        },
+        {
+          "id": "numeric-sort",
+          "score": 0.369713
+        },
+        {
+          "id": "nullable-mean",
+          "score": 0.332381
+        }
+      ]
+    },
+    {
+      "query": "Produce a new list that arranges all numbers from smallest to largest",
+      "relevant_ids": [
+        "numeric-sort"
+      ],
+      "retrieved": [
+        {
+          "id": "numeric-sort",
+          "score": 0.648319
+        },
+        {
+          "id": "stable-unique",
+          "score": 0.482821
+        },
+        {
+          "id": "flatten-one-level",
+          "score": 0.294665
+        }
+      ]
+    },
+    {
+      "query": "Order numeric values increasingly while leaving the input untouched",
+      "relevant_ids": [
+        "numeric-sort"
+      ],
+      "retrieved": [
+        {
+          "id": "numeric-sort",
+          "score": 0.518276
+        },
+        {
+          "id": "stable-unique",
+          "score": 0.418626
+        },
+        {
+          "id": "normalized-palindrome",
+          "score": 0.302693
+        }
+      ]
+    },
+    {
+      "query": "Ignore punctuation and case when testing whether text reads identically in reverse",
+      "relevant_ids": [
+        "normalized-palindrome"
+      ],
+      "retrieved": [
+        {
+          "id": "normalized-palindrome",
+          "score": 0.63711
+        },
+        {
+          "id": "word-count",
+          "score": 0.316524
+        },
+        {
+          "id": "character-frequency",
+          "score": 0.292149
+        }
+      ]
+    },
+    {
+      "query": "Determine whether cleaned text is symmetric from front to back",
+      "relevant_ids": [
+        "normalized-palindrome"
+      ],
+      "retrieved": [
+        {
+          "id": "normalized-palindrome",
+          "score": 0.568461
+        },
+        {
+          "id": "word-count",
+          "score": 0.292787
+        },
+        {
+          "id": "character-frequency",
+          "score": 0.207768
+        }
+      ]
+    },
+    {
+      "query": "Build n values where every new number is the sum of the previous two",
+      "relevant_ids": [
+        "fibonacci"
+      ],
+      "retrieved": [
+        {
+          "id": "fibonacci",
+          "score": 0.435718
+        },
+        {
+          "id": "factorial",
+          "score": 0.387016
+        },
+        {
+          "id": "moving-average",
+          "score": 0.383572
+        }
+      ]
+    },
+    {
+      "query": "Generate the sequence starting zero, one, one, two without recursion",
+      "relevant_ids": [
+        "fibonacci"
+      ],
+      "retrieved": [
+        {
+          "id": "fibonacci",
+          "score": 0.640808
+        },
+        {
+          "id": "factorial",
+          "score": 0.309389
+        },
+        {
+          "id": "stable-unique",
+          "score": 0.291132
+        }
+      ]
+    },
+    {
+      "query": "Multiply every whole number from one to the provided nonnegative integer",
+      "relevant_ids": [
+        "factorial"
+      ],
+      "retrieved": [
+        {
+          "id": "factorial",
+          "score": 0.640463
+        },
+        {
+          "id": "nullable-mean",
+          "score": 0.370571
+        },
+        {
+          "id": "numeric-sort",
+          "score": 0.327637
+        }
+      ]
+    },
+    {
+      "query": "Return the product 1 \u00d7 2 \u00d7 ... \u00d7 n",
+      "relevant_ids": [
+        "factorial"
+      ],
+      "retrieved": [
+        {
+          "id": "factorial",
+          "score": 0.384242
+        },
+        {
+          "id": "fibonacci",
+          "score": 0.266819
+        },
+        {
+          "id": "matrix-transpose",
+          "score": 0.255645
+        }
+      ]
+    },
+    {
+      "query": "Unwrap exactly one layer of lists and keep deeper containers intact",
+      "relevant_ids": [
+        "flatten-one-level"
+      ],
+      "retrieved": [
+        {
+          "id": "flatten-one-level",
+          "score": 0.477013
+        },
+        {
+          "id": "stable-unique",
+          "score": 0.296133
+        },
+        {
+          "id": "numeric-sort",
+          "score": 0.2684
+        }
+      ]
+    },
+    {
+      "query": "Join immediate child lists into one sequence without recursive flattening",
+      "relevant_ids": [
+        "flatten-one-level"
+      ],
+      "retrieved": [
+        {
+          "id": "flatten-one-level",
+          "score": 0.634638
+        },
+        {
+          "id": "stable-unique",
+          "score": 0.407342
+        },
+        {
+          "id": "numeric-sort",
+          "score": 0.372457
+        }
+      ]
+    },
+    {
+      "query": "Swap a rectangular table's rows and columns",
+      "relevant_ids": [
+        "matrix-transpose"
+      ],
+      "retrieved": [
+        {
+          "id": "matrix-transpose",
+          "score": 0.616984
+        },
+        {
+          "id": "moving-average",
+          "score": 0.158446
+        },
+        {
+          "id": "flatten-one-level",
+          "score": 0.122944
+        }
+      ]
+    },
+    {
+      "query": "Turn each column of a two-dimensional array into an output row",
+      "relevant_ids": [
+        "matrix-transpose"
+      ],
+      "retrieved": [
+        {
+          "id": "matrix-transpose",
+          "score": 0.689459
+        },
+        {
+          "id": "flatten-one-level",
+          "score": 0.284814
+        },
+        {
+          "id": "moving-average",
+          "score": 0.227333
+        }
+      ]
+    },
+    {
+      "query": "Smooth a numeric series by averaging every consecutive group of k samples",
+      "relevant_ids": [
+        "moving-average"
+      ],
+      "retrieved": [
+        {
+          "id": "moving-average",
+          "score": 0.522566
+        },
+        {
+          "id": "nullable-mean",
+          "score": 0.260563
+        },
+        {
+          "id": "flatten-one-level",
+          "score": 0.222417
+        }
+      ]
+    },
+    {
+      "query": "Return one rolling result for each complete fixed-width window",
+      "relevant_ids": [
+        "moving-average"
+      ],
+      "retrieved": [
+        {
+          "id": "moving-average",
+          "score": 0.615957
+        },
+        {
+          "id": "numeric-sort",
+          "score": 0.240753
+        },
+        {
+          "id": "nullable-mean",
+          "score": 0.212217
+        }
+      ]
+    },
+    {
+      "query": "Compute a single average after dropping null observations",
+      "relevant_ids": [
+        "nullable-mean"
+      ],
+      "retrieved": [
+        {
+          "id": "nullable-mean",
+          "score": 0.645324
+        },
+        {
+          "id": "moving-average",
+          "score": 0.410943
+        },
+        {
+          "id": "flatten-one-level",
+          "score": 0.187825
+        }
+      ]
+    },
+    {
+      "query": "Find the arithmetic mean of known values or none when every value is missing",
+      "relevant_ids": [
+        "nullable-mean"
+      ],
+      "retrieved": [
+        {
+          "id": "nullable-mean",
+          "score": 0.891774
+        },
+        {
+          "id": "moving-average",
+          "score": 0.360423
+        },
+        {
+          "id": "numeric-sort",
+          "score": 0.25487
+        }
+      ]
+    },
+    {
+      "query": "Convert an ISO-style year-month-day string into a real calendar date",
+      "relevant_ids": [
+        "iso-date"
+      ],
+      "retrieved": [
+        {
+          "id": "iso-date",
+          "score": 0.593889
+        },
+        {
+          "id": "character-frequency",
+          "score": 0.237242
+        },
+        {
+          "id": "word-count",
+          "score": 0.167568
+        }
+      ]
+    },
+    {
+      "query": "Reject February 30 while parsing a YYYY-MM-DD value",
+      "relevant_ids": [
+        "iso-date"
+      ],
+      "retrieved": [
+        {
+          "id": "iso-date",
+          "score": 0.767741
+        },
+        {
+          "id": "normalized-palindrome",
+          "score": 0.196691
+        },
+        {
+          "id": "nullable-mean",
+          "score": 0.120986
+        }
+      ]
+    }
+  ],
+  "limits": "Small authored task-retrieval fixture; not HumanEval generation correctness, independent model evaluation, or a latency benchmark."
+}

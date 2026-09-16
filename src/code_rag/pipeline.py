@@ -20,6 +20,8 @@ class TransformersGenerator:
     """Lazy local Hugging Face generator; model loading happens on first request."""
 
     def __init__(self, model_name: str = "Salesforce/codegen-350M-mono", max_new_tokens: int = 160):
+        if type(max_new_tokens) is not int or not 1 <= max_new_tokens <= 4096:
+            raise ValueError("max_new_tokens must be an integer between 1 and 4096")
         self.model_name = model_name
         self.max_new_tokens = max_new_tokens
         self._model = None
@@ -31,6 +33,9 @@ class TransformersGenerator:
 
             self._tokenizer = AutoTokenizer.from_pretrained(self.model_name)
             self._model = AutoModelForCausalLM.from_pretrained(self.model_name)
+            if getattr(self._model.config, "is_encoder_decoder", False):
+                raise ValueError("TransformersGenerator requires a decoder-only causal model")
+            self._model.eval()
         inputs = self._tokenizer(prompt, return_tensors="pt", truncation=True)
         outputs = self._model.generate(
             **inputs,
@@ -38,7 +43,8 @@ class TransformersGenerator:
             do_sample=False,
             pad_token_id=self._tokenizer.eos_token_id,
         )
-        return self._tokenizer.decode(outputs[0], skip_special_tokens=True)
+        prompt_length = inputs["input_ids"].shape[-1]
+        return self._tokenizer.decode(outputs[0][prompt_length:], skip_special_tokens=True)
 
 
 @dataclass(frozen=True)

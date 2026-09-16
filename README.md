@@ -37,10 +37,33 @@ The checked-in evaluation fixture contains four queries with explicit relevant-d
 
 This small fixture verifies the evaluation machinery and guards regressions; it is not evidence of HumanEval code-generation correctness.
 
+### Semantic retrieval benchmark
+
+The versioned `small-code-task-retrieval-v1` fixture contains 12 short documents and 24
+paraphrased queries. It is deliberately more difficult than the four-case smoke fixture.
+Both retrievers were run on the same source checksum; detailed rankings, failures, runtime
+versions and limitations are stored in `docs/retrieval-hashing.json` and
+`docs/retrieval-minilm.json`.
+
+| Retriever | Recall@1 | Recall@3 | MRR@3 |
+|---|---:|---:|---:|
+| 256-dimension hashing baseline | 0.6250 | 0.7500 | 0.6736 |
+| MiniLM CPU, pinned revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41` | 0.9583 | 1.0000 | 0.9792 |
+
+MiniLM is the public Apache-2.0
+[`sentence-transformers/all-MiniLM-L6-v2`](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)
+model. The measured difference applies only to this small authored fixture; it is not an
+independent retrieval benchmark or code-generation score. The benchmark uses the model's
+safetensors file, disables remote code, fixes CPU execution and records the exact model
+revision and dependency versions. Model caches remain ignored.
+
 Run it with:
 
 ```bash
 PYTHONPATH=src python scripts/evaluate_retrieval.py
+PYTHONPATH=src python scripts/benchmark_retrieval.py --embedder hashing --output artifacts/hashing.json
+# after installing the optional ML dependencies; downloads the pinned public model once
+PYTHONPATH=src python scripts/benchmark_retrieval.py --embedder minilm --output artifacts/minilm.json
 ```
 
 ## Install
@@ -72,7 +95,11 @@ response = rag.answer("Write a Python word-count function")
 print(response.retrieved_ids, response.python_syntax_valid, response.generated_text)
 ```
 
-Every response includes retrieved source ids, similarity scores, end-to-end latency, and a Python syntax check. Syntax validity is a guardrail, not proof that generated code is semantically correct or safe to execute.
+Every response includes retrieved source ids, similarity scores, end-to-end latency, and a
+Python syntax check. The generator enforces a bounded positive output-token budget, accepts
+only a decoder-only causal model, uses evaluation mode and decodes only newly generated
+tokens rather than echoing the prompt. Syntax validity is a guardrail, not proof that generated
+code is semantically correct or safe to execute.
 
 ## Test and quality checks
 
@@ -82,7 +109,11 @@ ruff check src tests scripts
 ruff format --check src tests scripts
 ```
 
-Five tests cover ranking, duplicate ids, prompt provenance, retrieval metrics, and invalid generated Python. GitHub Actions runs these checks and the retrieval evaluation without requiring model downloads or API keys.
+Nine tests cover ranking, duplicate ids, prompt provenance, retrieval metrics, invalid ground
+truth, lazy pinned model loading, token budgets, continuation-only decoding and invalid
+generated Python. GitHub Actions runs these checks plus both offline hashing evaluations
+without requiring model downloads or API keys. The checked-in semantic report comes from an
+actual local MiniLM run at the recorded revision; it is not re-downloaded in every CI run.
 
 ## Repository map
 
@@ -91,14 +122,17 @@ src/code_rag/retrieval.py     embedders, documents, and vector search
 src/code_rag/pipeline.py      prompt, generation adapter, and response metadata
 src/code_rag/evaluation.py    Recall@k and MRR evaluation
 scripts/evaluate_retrieval.py repeatable evaluation entry point
+scripts/benchmark_retrieval.py versioned hashing/MiniLM comparison
 data/                         labeled retrieval fixture
+docs/                         actual detailed retrieval reports
 tests/                        offline test suite
 RAG_Pipeline.ipynb            original exploration
 ```
 
 ## Remaining gaps
 
-- Evaluate MiniLM retrieval on a larger, versioned HumanEval-derived relevance set.
+- Expand the authored semantic fixture into an independently labeled, versioned
+  HumanEval-derived relevance set.
 - Add sandboxed functional code tests before reporting answer correctness.
-- Measure generation latency and quality on explicitly named hardware/model versions.
-
+- Run and evaluate the public CodeGen generator itself; this overhaul verifies the adapter's
+  token boundary and failure contracts but does not report unmeasured generation quality.
